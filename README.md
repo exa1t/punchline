@@ -63,3 +63,7 @@ One module, Kotlin and Jetpack Compose, under `app/src/main/java/com/pill/island
 | `settings`, `setup`, `ui` | Saved settings, the setup checklist and the app's screens |
 
 `scripts/keep-awake.cmd` keeps the phone's screen on while testing over USB.
+
+## Licence
+
+[MIT](LICENSE)
