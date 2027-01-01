@@ -1,6 +1,14 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+}
+
+// The release key and its password live outside the project, so they can't be committed by mistake.
+val signing = Properties().apply {
+    val file = File(System.getProperty("user.home"), ".android/punchline-signing.properties")
+    if (file.exists()) file.inputStream().use(::load)
 }
 
 android {
@@ -12,8 +20,19 @@ android {
         applicationId = "com.pill.island"
         minSdk = 33
         targetSdk = 35
-        versionCode = 5
-        versionName = "1.0.1"
+        versionCode = 6
+        versionName = "1.0.0"
+    }
+
+    signingConfigs {
+        if (!signing.isEmpty) {
+            create("release") {
+                storeFile = file(signing.getProperty("storeFile"))
+                storePassword = signing.getProperty("storePassword")
+                keyAlias = signing.getProperty("keyAlias")
+                keyPassword = signing.getProperty("storePassword")
+            }
+        }
     }
 
     buildTypes {
@@ -21,8 +40,8 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
-            // Personal sideloaded app: this PC's debug key is enough to install and update it.
-            signingConfig = signingConfigs.getByName("debug")
+            // Anyone else building this gets their own debug key instead.
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
 

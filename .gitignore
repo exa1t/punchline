@@ -8,3 +8,5 @@ local.properties
 # JVM crash logs list the PC's environment variables
 hs_err_pid*.log
 replay_pid*.log
+# Signing
+*-signing.properties

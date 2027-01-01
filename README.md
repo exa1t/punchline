@@ -3,6 +3,21 @@
 A Dynamic Island-style pill around an Android phone's punch-hole camera. It shows notifications,
 calls, timers, music and charging, and stays out of the way the rest of the time.
 
+![The small pill showing a notification, a timer, music and charging](docs/small.jpg)
+
+Hold it to expand:
+
+| Notification | Music | Timer |
+|---|---|---|
+| ![An expanded notification with a Like button](docs/notification.jpg) | ![Artwork and playback controls](docs/music.jpg) | ![A running timer with a Stop button](docs/timer.jpg) |
+
+It works in landscape too:
+
+![An expanded notification at the top of a landscape screen](docs/landscape.jpg)
+
+*Real screenshots with made-up content. The camera sits in the gap in the middle of the pill, and
+doesn't show up in screenshots.*
+
 Built for one phone, a Redmi Note 12 4G on HyperOS 2 (Android 15), and sideloaded. It may work on
 other Android 13+ phones with a centred camera, but it hasn't been tried on any.
 
@@ -26,20 +41,27 @@ When several things happen at once, the order is: calls, new notifications, time
 - The accessibility service is used only to draw above the status bar. It asks for no events and no
   screen content.
 
-## Build and install
+## Install
+
+1. Download the APK from the [latest release](https://github.com/exa1t/punchline/releases/latest)
+   and open it on your phone. Android will ask you to allow installs from your browser or file
+   manager.
+2. Open Punchline and follow its checklist: accessibility, notification access, Autostart and
+   battery.
+
+If a switch is greyed out or says "Restricted setting", the checklist explains how to allow it.
+
+## Build it yourself
 
 You need JDK 17 and the Android SDK with platform 36 and build-tools 36.1.0.
 
 ```
 gradlew :app:assembleRelease
-adb install -r app/build/outputs/apk/release/app-release.apk
+adb install app/build/outputs/apk/release/app-release.apk
 ```
 
-Release builds are signed with your own debug key (`~/.android/debug.keystore`). Keep that file:
-updates only install over an app signed with the same key.
-
-Then open Punchline and follow its checklist: accessibility, notification access, Autostart and
-battery.
+Your build is signed with your own debug key, so it can't be installed over the released one.
+Uninstall that first.
 
 ## Known limits
 
