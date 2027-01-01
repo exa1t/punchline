@@ -18,9 +18,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -42,7 +44,6 @@ import com.pill.island.settings.SettingsRepository
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
-private val OFFSET_X_RANGE = -200..200
 private val OFFSET_Y_RANGE = -100..200
 private val WIDTH_RANGE = 60..500
 private val HEIGHT_RANGE = 50..160
@@ -63,7 +64,8 @@ fun PositionScreen(repository: SettingsRepository, onBack: () -> Unit) {
     }
 
     val adjustment by rememberUpdatedState(settings.adjustment)
-    val bounds = PillGeometry.bounds(hole, adjustment, density)
+    val screenWidth = remember(context) { CameraLocator.screenWidth(context) }
+    val bounds = PillGeometry.bounds(hole, adjustment, density, screenWidth)
     val save: (PillAdjustment) -> Unit = { scope.launch { repository.saveAdjustment(it) } }
 
     Scaffold(
@@ -96,7 +98,7 @@ fun PositionScreen(repository: SettingsRepository, onBack: () -> Unit) {
             )
 
             AdjustRow(
-                R.string.slider_x, adjustment.offsetX, OFFSET_X_RANGE,
+                R.string.slider_x, adjustment.offsetX, -hole.centerX..screenWidth - hole.centerX,
                 onPreview = { repository.previewAdjustment(adjustment.copy(offsetX = it)) },
                 onSave = { save(adjustment.copy(offsetX = it)) },
             )
@@ -155,7 +157,8 @@ private fun AdjustRow(
     onSave: (Int) -> Unit,
 ) {
     val name = stringResource(label)
-    val current by rememberUpdatedState(value)
+    // Written at once, because a tap ends before the new value has come back through the settings.
+    var latest by remember { mutableIntStateOf(value) }
     Column {
         Row {
             Text(name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
@@ -177,8 +180,11 @@ private fun AdjustRow(
             }
             Slider(
                 value = value.toFloat(),
-                onValueChange = { onPreview(it.roundToInt()) },
-                onValueChangeFinished = { onSave(current) },
+                onValueChange = {
+                    latest = it.roundToInt()
+                    onPreview(latest)
+                },
+                onValueChangeFinished = { onSave(latest) },
                 valueRange = range.first.toFloat()..range.last.toFloat(),
                 modifier = Modifier
                     .weight(1f)

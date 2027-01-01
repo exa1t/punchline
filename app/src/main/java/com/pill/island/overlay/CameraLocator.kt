@@ -10,6 +10,12 @@ import android.view.WindowManager
 
 object CameraLocator {
 
+    /** The short side of the screen, which is its width in portrait. */
+    fun screenWidth(context: Context): Int {
+        val bounds = context.getSystemService(WindowManager::class.java).maximumWindowMetrics.bounds
+        return minOf(bounds.width(), bounds.height())
+    }
+
     /** Only meaningful in portrait, which is the only orientation the pill is shown in. */
     fun locate(context: Context): CameraHole {
         val display = context.getSystemService(DisplayManager::class.java)

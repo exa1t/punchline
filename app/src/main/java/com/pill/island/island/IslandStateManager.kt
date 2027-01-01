@@ -38,6 +38,7 @@ class IslandStateManager(private val scope: CoroutineScope) {
     /** False on the lock screen. Notifications arriving then are not kept for later. */
     private var canShow = true
     private var landscape = false
+    private var positioning = false
 
     /** Adds something new, or replaces a lasting item that changed. */
     fun post(item: IslandItem) {
@@ -121,6 +122,12 @@ class IslandStateManager(private val scope: CoroutineScope) {
         publish()
     }
 
+    /** While the user lines the pill up with the camera, the idle pill has to be visible. */
+    fun setPositioning(value: Boolean) {
+        positioning = value
+        publish()
+    }
+
     /** Notification access was lost, so nothing that depends on it can be trusted to end. */
     fun clearNotificationAccess() {
         lasting.filterKeys { it != IslandKind.CHARGING }.values.forEach { items ->
@@ -132,7 +139,9 @@ class IslandStateManager(private val scope: CoroutineScope) {
     }
 
     private fun shown(kind: IslandKind): IslandItem? = lasting[kind]?.values?.lastOrNull {
-        it.key !in dismissed && (!landscape || it.fitsLandscape())
+        it.key !in dismissed &&
+            (!landscape || it.fitsLandscape()) &&
+            (!positioning || kind == IslandKind.CALL)
     }
 
     /** Landscape usually means a video or game, so the less urgent things keep out of the way. */

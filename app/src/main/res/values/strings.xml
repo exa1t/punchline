@@ -118,4 +118,13 @@
     <string name="apps_body">Choose which apps can use the pill.</string>
     <string name="apps_search">Search apps</string>
     <string name="apps_none">No app matches that.</string>
+
+    <string name="report_title">Tried it on your phone?</string>
+    <string name="report_body">Punchline has only been tested on a few phones, so reports help, good or bad. Copy the phone info, then paste it into the report. It covers the model, system version, screen and camera, and nothing about you, your apps or your notifications.</string>
+    <string name="report_copy">Copy phone info</string>
+    <string name="report_open">Report on GitHub</string>
+    <string name="report_preview">See what gets copied</string>
+    <string name="report_hide">Hide</string>
+    <string name="report_clip">Phone info</string>
+    <string name="report_failed">No browser opened. Go to github.com/exa1t/punchline/issues instead.</string>
 </resources>

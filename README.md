@@ -18,8 +18,11 @@ It works in landscape too:
 *Real screenshots with made-up content. The camera sits in the gap in the middle of the pill, and
 doesn't show up in screenshots.*
 
-Built for one phone, a Redmi Note 12 4G on HyperOS 2 (Android 15), and sideloaded. It may work on
-other Android 13+ phones with a centred camera, but it hasn't been tried on any.
+Made for phones that didn't get HyperIsland. It's light: on a Redmi Note 12 4G (Snapdragon 685) it
+uses about 31 MB of memory, next to no CPU when idle, and 7 to 8% of one core while music plays.
+
+It needs **Android 13 or newer** and is at the beta stage: see which
+[phones it has been tested on](#tested-phones), and please report yours.
 
 ## What it does
 
@@ -33,6 +36,15 @@ other Android 13+ phones with a centred camera, but it hasn't been tried on any.
 - **Settings:** size and position, how long notifications stay, and a per-app on/off list
 
 When several things happen at once, the order is: calls, new notifications, timers, music, charging.
+
+## Tested phones
+
+| Phone | System | Camera | Works? | Notes |
+|---|---|---|---|---|
+| Redmi Note 12 4G | HyperOS 2, Android 15 | Centre | Yes | Main test phone. Set the height by hand once |
+
+Tried it on another phone? [Tell me how it went](https://github.com/exa1t/punchline/issues/new/choose),
+good or bad. In the app, **Copy phone info** collects the technical details for you.
 
 ## Privacy
 
@@ -65,6 +77,8 @@ Uninstall that first.
 
 ## Known limits
 
+- The pill's widths were chosen for one phone's status bar. On others it may cover part of an icon.
+- Corner cameras and teardrop notches are supported in theory but haven't been tested on real phones.
 - HyperOS doesn't let apps read the Autostart switch or its battery choice, so those two steps are
   ticked off by hand.
 - Android doesn't let an app block another app's pop-up banners. Turn off floating notifications in

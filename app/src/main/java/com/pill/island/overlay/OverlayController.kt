@@ -73,6 +73,9 @@ class OverlayController(private val service: AccessibilityService) : IslandHost 
     /** False from the moment something appears until the pill has shrunk back to idle. */
     private val restingIdle = MutableStateFlow(true)
 
+    /** True while the window is enlarged for an animation. */
+    private var isCanvas = false
+
     /** When the phone was last unlocked or turned. */
     private var returnedAt = 0L
 
@@ -147,6 +150,7 @@ class OverlayController(private val service: AccessibilityService) : IslandHost 
                 island.setLandscape(!it.portrait)
             }
         }
+        scope.launch { repository.calibrating.collect(island::setPositioning) }
         scope.launch {
             repository.settings.map { it.showCharging }.distinctUntilChanged().collectLatest { on ->
                 if (on) ChargingMonitor(service, island).run()
@@ -201,7 +205,9 @@ class OverlayController(private val service: AccessibilityService) : IslandHost 
         val updated = if (scene.screen.portrait) {
             val hole = CameraLocator.locate(service)
             IslandMetrics.portrait(
-                idle = PillGeometry.bounds(hole, scene.adjustment, density),
+                idle = PillGeometry.bounds(
+                    hole, scene.adjustment, density, min(bounds.width(), bounds.height()),
+                ),
                 cameraDiameter = hole.diameter,
                 screenWidth = min(bounds.width(), bounds.height()),
                 density = density,
@@ -211,6 +217,7 @@ class OverlayController(private val service: AccessibilityService) : IslandHost 
         }
         val moved = metrics.value?.landscape != updated.landscape
         metrics.value = updated.copy(shortClock = isClockShort())
+        if (moved) isCanvas = false
         place(if (moved) updated.rest else IntSize(params.width, params.height), params.flags)
         owner.setVisible(true)
         view.visibility = View.VISIBLE
@@ -219,9 +226,10 @@ class OverlayController(private val service: AccessibilityService) : IslandHost 
     override fun onTransitionStart(from: IntSize, to: IntSize): Boolean {
         val metrics = metrics.value ?: return true
         val canvas = metrics.canvas(from, to)
+        isCanvas = true
         place(canvas, flagsFor(island.state.value))
         // While the window is bigger than the pill, only the pill's final area takes touches.
-        val left = (canvas.width - to.width) / 2
+        val left = metrics.offsetInWindow(canvas.width, to.width)
         view.rootSurfaceControl
             ?.setTouchableRegion(Region(Rect(left, 0, left + to.width, to.height)))
         val justReturned = SystemClock.uptimeMillis() - returnedAt < SNAP_AFTER_RETURN_MILLIS
@@ -230,6 +238,7 @@ class OverlayController(private val service: AccessibilityService) : IslandHost 
 
     override fun onSettled(size: IntSize) {
         val state = island.state.value
+        isCanvas = false
         place(size, flagsFor(state))
         view.rootSurfaceControl?.setTouchableRegion(null)
         view.importantForAccessibility = if (state == IslandState.Idle) {
@@ -256,10 +265,10 @@ class OverlayController(private val service: AccessibilityService) : IslandHost 
 
     override fun onDismiss() = island.dismiss()
 
-    /** Moves and resizes the window in one step, keeping it centred on the camera. */
+    /** Moves and resizes the window in one step. */
     private fun place(size: IntSize, flags: Int) {
         val metrics = metrics.value ?: return
-        val x = metrics.centerX - size.width / 2
+        val x = metrics.windowLeft(size.width, isCanvas)
         val y = metrics.top
         if (params.x == x && params.y == y && params.width == size.width &&
             params.height == size.height && params.flags == flags

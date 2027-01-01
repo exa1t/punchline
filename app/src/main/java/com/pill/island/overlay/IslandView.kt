@@ -32,7 +32,6 @@ import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -62,6 +61,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -77,6 +77,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
@@ -95,6 +96,7 @@ import com.pill.island.island.IslandMedia
 import com.pill.island.island.IslandState
 import kotlinx.coroutines.delay
 import kotlin.math.max
+import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /** What the pill asks of its window and of the outside world. */
@@ -158,11 +160,11 @@ fun Island(state: IslandState, metrics: IslandMetrics, calibrating: Boolean, hos
             .fillMaxSize()
             // Only the outline moves while animating: no recomposition, layout or redrawing.
             .graphicsLayer {
-                shape = PillShape(size.value, corner)
+                val left = metrics.offsetInWindow(this.size.width.roundToInt(), size.value.width)
+                shape = PillShape(left, size.value, corner)
                 clip = true
             }
             .drawBehind { drawRect(color) },
-        contentAlignment = Alignment.TopCenter,
     ) {
         AnimatedContent(
             targetState = active,
@@ -170,9 +172,7 @@ fun Island(state: IslandState, metrics: IslandMetrics, calibrating: Boolean, hos
             transitionSpec = {
                 fadeIn(tween(160, delayMillis = 70)) togetherWith fadeOut(tween(90)) using null
             },
-            contentAlignment = Alignment.TopCenter,
-            // Each view keeps its own final size, so text doesn't reflow as the pill grows.
-            modifier = Modifier.wrapContentSize(Alignment.TopCenter, unbounded = true),
+            modifier = Modifier.fillMaxSize(),
             label = "pill content",
         ) { shown ->
             if (shown != null) {
@@ -183,10 +183,14 @@ fun Island(state: IslandState, metrics: IslandMetrics, calibrating: Boolean, hos
 }
 
 /**
- * The pill's outline, centred at the top of the window. Fully rounded ends while small, a fixed
+ * The pill's outline at the top of the window. Fully rounded ends while small, a fixed
  * corner once it is tall.
  */
-private class PillShape(private val pill: IntSize, private val maxCorner: Float) : Shape {
+private class PillShape(
+    private val left: Int,
+    private val pill: IntSize,
+    private val maxCorner: Float,
+) : Shape {
     override fun createOutline(
         size: Size,
         layoutDirection: LayoutDirection,
@@ -194,7 +198,7 @@ private class PillShape(private val pill: IntSize, private val maxCorner: Float)
     ): Outline {
         val width = pill.width.toFloat()
         val height = pill.height.toFloat()
-        val left = (size.width - width) / 2
+        val left = left.toFloat()
         val radius = minOf(height / 2, width / 2, maxCorner)
         return Outline.Rounded(
             RoundRect(left, 0f, left + width, height, CornerRadius(radius)),
@@ -216,6 +220,13 @@ private fun ActiveContent(
 
     Column(
         Modifier
+            // Each view keeps its own final size and place, so text doesn't reflow as the pill grows.
+            .layout { measurable, window ->
+                val content = measurable.measure(Constraints())
+                layout(window.maxWidth, window.maxHeight) {
+                    content.place(metrics.offsetInWindow(window.maxWidth, width), 0)
+                }
+            }
             .requiredWidth(widthDp)
             .then(
                 if (state.expanded) Modifier.onSizeChanged { onExpandedHeight(it.height) }
@@ -234,26 +245,37 @@ private fun TopRow(state: IslandState.Active, metrics: IslandMetrics) {
     val item = state.item
     val density = LocalDensity.current
     val rowHeight = with(density) { metrics.rowHeight.toDp() }
-    val gap = with(density) { metrics.cameraGap.toDp() }
-    val hasCamera = metrics.cameraGap > 0
+    val width = if (state.expanded) metrics.expandedWidth else metrics.compactWidth(item.kind)
+    val layout = metrics.topRow(width)
+    fun dp(pixels: Int) = with(density) { pixels.toDp() }
+    val split = layout.gap > 0
     val edge = if (state.expanded) 18.dp else 8.dp
 
     Row(
-        Modifier.fillMaxWidth().requiredHeight(rowHeight),
+        Modifier
+            .fillMaxWidth()
+            .requiredHeight(rowHeight)
+            .padding(start = dp(layout.start), end = dp(layout.end)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(
-            // Equal halves keep the camera gap centred. Without a camera the text gets the room.
-            (if (hasCamera || state.expanded) Modifier.weight(1f) else Modifier)
-                .padding(start = edge),
+            // A fixed width keeps the gap on the camera. On one side only, the text gets the room.
+            when {
+                split -> Modifier.width(dp(layout.leading))
+                state.expanded -> Modifier.weight(1f)
+                else -> Modifier
+            }.padding(start = if (layout.start > 0) 0.dp else edge),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             LeadingIcon(item, state.expanded)
             if (state.expanded) PillText(item.appName, SecondaryText)
         }
-        Spacer(Modifier.width(if (hasCamera) gap else 8.dp))
-        Box(Modifier.weight(1f).padding(end = edge + 4.dp), Alignment.CenterEnd) {
+        Spacer(Modifier.width(if (split) dp(layout.gap) else 8.dp))
+        Box(
+            Modifier.weight(1f).padding(end = if (layout.end > 0) 0.dp else edge + 4.dp),
+            Alignment.CenterEnd,
+        ) {
             when {
                 item.clock != null -> ClockText(item.clock)
                 item.media != null -> PlayingIcon(item.media)

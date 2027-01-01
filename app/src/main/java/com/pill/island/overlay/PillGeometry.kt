@@ -24,6 +24,7 @@ object PillGeometry {
     private const val MAX_HEIGHT_DP = 36f
     // As wide as fits between the status bar icons on a Redmi Note 12 with two SIMs.
     private const val WIDTH_RATIO = 2.8f
+    private const val EDGE_DP = 4f
 
     /**
      * Many phones describe a round hole as a box reaching up to the screen edge. When the box is
@@ -67,14 +68,27 @@ object PillGeometry {
             .coerceIn(MIN_HEIGHT_DP * density, MAX_HEIGHT_DP * density)
             .roundToInt()
 
-    fun autoWidth(height: Int): Int = (height * WIDTH_RATIO).roundToInt()
+    /** Narrower beside a screen edge, so a pill around a corner camera stays centred on it. */
+    private fun autoWidth(height: Int, centerX: Int, screenWidth: Int, density: Float): Int {
+        val toEdge = min(centerX, screenWidth - centerX) - (EDGE_DP * density).roundToInt()
+        return min((height * WIDTH_RATIO).roundToInt(), 2 * toEdge)
+    }
 
-    fun bounds(hole: CameraHole, adjustment: PillAdjustment, density: Float): PillBounds {
+    fun bounds(
+        hole: CameraHole,
+        adjustment: PillAdjustment,
+        density: Float,
+        screenWidth: Int,
+    ): PillBounds {
         val height = adjustment.height ?: autoHeight(hole, density)
+        val centerX = hole.centerX + adjustment.offsetX
         // Never narrower than tall, so the ends stay round.
-        val width = max(adjustment.width ?: autoWidth(height), height)
+        val width = max(
+            adjustment.width ?: autoWidth(height, centerX, screenWidth, density),
+            height,
+        )
         return PillBounds(
-            x = hole.centerX + adjustment.offsetX - width / 2,
+            x = centerX - width / 2,
             y = hole.centerY + adjustment.offsetY - height / 2,
             width = width,
             height = height,

@@ -191,6 +191,20 @@ class IslandStateManagerTest {
     }
 
     @Test
+    fun `positioning shows the idle pill, except during a call`() = runTest {
+        val manager = manager()
+        manager.post(item("charging", IslandKind.CHARGING))
+        manager.post(item("timer", IslandKind.TIMER))
+        manager.setPositioning(true)
+        assertEquals(null, manager.key())
+        manager.post(item("call", IslandKind.CALL))
+        assertEquals("call", manager.key())
+        manager.remove("call")
+        manager.setPositioning(false)
+        assertEquals("timer", manager.key())
+    }
+
+    @Test
     fun `losing notification access keeps charging`() = runTest {
         val manager = manager()
         manager.post(item("charging", IslandKind.CHARGING))

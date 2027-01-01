@@ -53,6 +53,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.pill.island.R
 import com.pill.island.ServiceStatus
 import com.pill.island.settings.SettingsRepository
+import com.pill.island.setup.PhoneInfo
 import com.pill.island.setup.SettingsLauncher
 import com.pill.island.setup.SetupStatus
 import com.pill.island.setup.currentUserId
@@ -222,6 +223,12 @@ fun HomeScreen(
                         snackbar.showSnackbar(resources.getString(R.string.test_denied))
                     }
                 },
+            )
+            ReportSection(
+                describe = {
+                    PhoneInfo.describe(context, settings, overlayRunning, listenerConnected)
+                },
+                onReport = { report(launcher.openReportPage(), R.string.report_failed) },
             )
         }
     }

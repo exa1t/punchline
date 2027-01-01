@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
+import androidx.core.net.toUri
 import com.pill.island.notifications.PillNotificationListener
 
 /** Opens system pages, falling back to Pill's app info page when HyperOS refuses one. */
@@ -51,6 +52,11 @@ class SettingsLauncher(private val context: Context) {
             .putExtra(Settings.EXTRA_APP_PACKAGE, "com.android.deskclock"),
     )
 
+    /** Opens the browser. The app itself has no internet access. */
+    fun openReportPage(): Result =
+        if (tryStart(Intent(Intent.ACTION_VIEW, REPORT_URL.toUri()))) Result.OPENED
+        else Result.FELL_BACK
+
     private fun open(vararg candidates: Intent): Result = when {
         candidates.any(::tryStart) -> Result.OPENED
         tryStart(appInfo) -> Result.FELL_BACK
@@ -65,5 +71,9 @@ class SettingsLauncher(private val context: Context) {
     } catch (_: SecurityException) {
         // Xiaomi keeps some of these pages private on some versions.
         false
+    }
+
+    private companion object {
+        const val REPORT_URL = "https://github.com/exa1t/punchline/issues/new/choose"
     }
 }

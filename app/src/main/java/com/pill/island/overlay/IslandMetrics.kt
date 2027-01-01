@@ -8,11 +8,13 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 /**
- * Every size the pill can have, in pixels. All of them share one top edge and one centre line, so
- * the pill only ever grows outwards and downwards.
+ * Every size and place the pill can have, in pixels. It always keeps its top edge. It grows evenly
+ * around the camera until it meets a screen edge, and from there only away from that edge. That way
+ * it also works around a camera in a corner.
  */
 data class IslandMetrics(
     val landscape: Boolean,
+    /** The camera in portrait, the middle of the screen in landscape. */
     val centerX: Int,
     val top: Int,
     /** Size when idle. In landscape it is a dot, because there the idle pill is hidden. */
@@ -25,8 +27,46 @@ data class IslandMetrics(
     /** True while the status bar clock has a one-digit hour, which leaves more room beside it. */
     val shortClock: Boolean = false,
 ) {
+    /** How close to the sides the pill may come. Less than usual if it already rests closer. */
+    private val margin: Int
+        get() {
+            val restLeft = centerX - rest.width / 2
+            val restRight = screenWidth - restLeft - rest.width
+            return minOf(dp(MARGIN_DP), restLeft, restRight)
+        }
+
     val expandedWidth: Int
-        get() = min(screenWidth - dp(2 * EXPANDED_MARGIN_DP), dp(MAX_EXPANDED_WIDTH_DP))
+        get() = min(screenWidth - 2 * max(margin, 0), dp(MAX_EXPANDED_WIDTH_DP))
+
+    /** Where a pill of this width starts. */
+    fun left(width: Int): Int {
+        val furthest = max(margin, screenWidth - margin - width)
+        return (centerX - width / 2).coerceIn(margin, furthest)
+    }
+
+    /** Where a window of this width starts: around a resting pill, or a canvas around a moving one. */
+    fun windowLeft(windowWidth: Int, isCanvas: Boolean): Int =
+        if (isCanvas) left(windowWidth - 2 * overshoot) - overshoot else left(windowWidth)
+
+    /**
+     * Where a pill of this width starts inside a window of that width. Only a canvas is wider than
+     * the pill in it.
+     */
+    fun offsetInWindow(windowWidth: Int, pillWidth: Int): Int =
+        left(pillWidth) - windowLeft(windowWidth, isCanvas = windowWidth > pillWidth)
+
+    /** Splits the top row of a compact or expanded pill around the camera. */
+    fun topRow(pillWidth: Int): TopRowLayout {
+        if (cameraGap == 0) return TopRowLayout(0, 0, 0)
+        val before = centerX - cameraGap / 2 - left(pillWidth)
+        val after = pillWidth - before - cameraGap
+        val needed = dp(MIN_SIDE_DP)
+        return when {
+            before < needed -> TopRowLayout(start = before + cameraGap, gap = 0, end = 0)
+            after < needed -> TopRowLayout(start = 0, gap = 0, end = after + cameraGap)
+            else -> TopRowLayout(0, cameraGap, 0, leading = before)
+        }
+    }
 
     fun compactWidth(kind: IslandKind): Int {
         val long = if (shortClock) LONG_WIDTH_SHORT_CLOCK_DP else LONG_WIDTH_DP
@@ -52,15 +92,21 @@ data class IslandMetrics(
     }
 
     /** Window size that holds both ends of an animation plus the spring's overshoot. */
-    fun canvas(from: IntSize, to: IntSize): IntSize {
-        val margin = dp(OVERSHOOT_DP)
-        return IntSize(max(from.width, to.width) + 2 * margin, max(from.height, to.height) + margin)
-    }
+    fun canvas(from: IntSize, to: IntSize): IntSize = IntSize(
+        max(from.width, to.width) + 2 * overshoot,
+        max(from.height, to.height) + overshoot,
+    )
+
+    private val overshoot: Int get() = dp(OVERSHOOT_DP)
 
     private fun dp(value: Float) = (value * density).roundToInt()
 
     companion object {
-        private const val EXPANDED_MARGIN_DP = 10f
+        private const val MARGIN_DP = 10f
+
+        // Room for the app icon. With less than this beside the camera, everything goes on the
+        // other side.
+        private const val MIN_SIDE_DP = 32f
         private const val MAX_EXPANDED_WIDTH_DP = 400f
 
         // On a Redmi Note 12 this runs from just after the clock to just before the battery, so it
@@ -106,3 +152,9 @@ data class IslandMetrics(
         )
     }
 }
+
+/**
+ * The top row, in pixels. Either the content is split by a [gap] with [leading] before it, or it all
+ * sits on one side with [start] or [end] kept clear for the camera.
+ */
+data class TopRowLayout(val start: Int, val gap: Int, val end: Int, val leading: Int = 0)

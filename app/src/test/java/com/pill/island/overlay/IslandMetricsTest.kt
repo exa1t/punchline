@@ -4,6 +4,7 @@ import androidx.compose.ui.unit.IntSize
 import com.pill.island.island.IslandItem
 import com.pill.island.island.IslandKind
 import com.pill.island.island.IslandState
+import com.pill.island.settings.PillAdjustment
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -70,5 +71,66 @@ class IslandMetricsTest {
     fun `the window holds both ends of an animation`() {
         val canvas = metrics.canvas(IntSize(1025, 500), IntSize(227, 81))
         assertTrue(canvas.width > 1025 && canvas.height > 500)
+    }
+
+    private fun around(cameraX: Int) = IslandMetrics.portrait(
+        idle = PillGeometry.bounds(
+            CameraHole(cameraX, 55, 56, detected = true), PillAdjustment(), 2.75f, 1080,
+        ),
+        cameraDiameter = 56,
+        screenWidth = 1080,
+        density = 2.75f,
+    )
+
+    @Test
+    fun `every size stays on screen wherever the camera is`() {
+        for (cameraX in 45..1035 step 15) {
+            val metrics = around(cameraX)
+            val widths = IslandKind.entries.map { metrics.compactWidth(it) } +
+                metrics.expandedWidth + metrics.rest.width
+            for (width in widths) {
+                val left = metrics.left(width)
+                assertTrue("$cameraX $width", left >= 0 && left + width <= 1080)
+                assertTrue("$cameraX $width", left <= cameraX && cameraX <= left + width)
+            }
+        }
+    }
+
+    @Test
+    fun `growing never moves an edge inwards`() {
+        for (cameraX in listOf(60, 300, 540, 1020)) {
+            val metrics = around(cameraX)
+            var previous = metrics.left(metrics.rest.width)..0
+            for (width in metrics.rest.width..metrics.expandedWidth) {
+                val left = metrics.left(width)
+                assertTrue(left <= previous.first && left + width >= previous.last)
+                previous = left..left + width
+            }
+        }
+    }
+
+    @Test
+    fun `the pill stays put when its window is enlarged around it`() {
+        for (cameraX in listOf(60, 540, 1020)) {
+            val metrics = around(cameraX)
+            val rest = metrics.rest
+            val canvas = metrics.canvas(rest, IntSize(metrics.expandedWidth, 500))
+            val inCanvas = metrics.windowLeft(canvas.width, isCanvas = true) +
+                metrics.offsetInWindow(canvas.width, rest.width)
+            assertEquals(metrics.windowLeft(rest.width, isCanvas = false), inCanvas)
+            assertEquals(0, metrics.offsetInWindow(rest.width, rest.width))
+        }
+    }
+
+    @Test
+    fun `content is split by a central camera and moves beside a corner one`() {
+        val width = metrics.compactWidth(IslandKind.NOTIFICATION)
+        val middle = metrics.topRow(width)
+        assertEquals(metrics.cameraGap, middle.gap)
+        assertEquals(metrics.centerX - metrics.cameraGap / 2, metrics.left(width) + middle.leading)
+        val leftCorner = around(60).run { topRow(compactWidth(IslandKind.NOTIFICATION)) }
+        assertTrue(leftCorner.gap == 0 && leftCorner.start > 0 && leftCorner.end == 0)
+        val rightCorner = around(1020).run { topRow(compactWidth(IslandKind.NOTIFICATION)) }
+        assertTrue(rightCorner.gap == 0 && rightCorner.end > 0 && rightCorner.start == 0)
     }
 }

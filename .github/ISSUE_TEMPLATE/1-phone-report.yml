@@ -1,0 +1,54 @@
+name: I tried it on my phone
+description: Tell others whether Punchline works on your phone, good or bad
+title: "[Phone] "
+labels: ["phone report"]
+body:
+  - type: textarea
+    id: info
+    attributes:
+      label: Phone info
+      description: In Punchline, scroll to the bottom, tap "Copy phone info" and paste it here.
+      render: text
+    validations:
+      required: true
+  - type: dropdown
+    id: works
+    attributes:
+      label: Does it work?
+      options:
+        - Everything I tried works
+        - Mostly, with small problems
+        - Not really
+    validations:
+      required: true
+  - type: dropdown
+    id: camera
+    attributes:
+      label: Where is the front camera?
+      options:
+        - Centre hole
+        - Left corner hole
+        - Right corner hole
+        - Teardrop notch
+        - Wide notch
+        - None or hidden
+    validations:
+      required: true
+  - type: checkboxes
+    id: tried
+    attributes:
+      label: What worked?
+      options:
+        - label: The pill sits around the camera
+        - label: Notifications
+        - label: Music
+        - label: Charging
+        - label: Calls
+        - label: Timers
+        - label: Landscape
+        - label: It comes back after a restart
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else?
+      description: Slider values you had to set, or anything that looked odd. Hide private messages in screenshots.
