@@ -1,0 +1,10 @@
+.gradle/
+.kotlin/
+.idea/
+build/
+local.properties
+*.jks
+*.keystore
+# JVM crash logs list the PC's environment variables
+hs_err_pid*.log
+replay_pid*.log

@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Punchline</string>
+    <string name="back">Back</string>
+
+    <string name="accessibility_summary">Shows the pill around the camera</string>
+    <string name="accessibility_description">Punchline uses this only to draw above the status bar. It doesn\'t read your screen, and it has no internet access.</string>
+
+    <string name="setup_complete">Setup is complete.</string>
+    <plurals name="setup_remaining">
+        <item quantity="one">%d setup step left.</item>
+        <item quantity="other">%d setup steps left.</item>
+    </plurals>
+    <string name="setup_show">Show the checklist</string>
+    <string name="setup_hide">Hide the checklist</string>
+    <string name="status_done">On</string>
+    <string name="status_needed">To do</string>
+    <string name="status_stalled">Not running</string>
+    <string name="stalled_body">This is on in Settings, but the phone isn\'t running it. Wait a few seconds. If it stays like this, turn it off and on again, then check Autostart and battery below.</string>
+    <string name="open_failed">The phone wouldn\'t open that page. Open Settings and look for Punchline there.</string>
+
+    <string name="restricted_title">Switch greyed out, or \u201cRestricted setting\u201d?</string>
+    <string name="restricted_show">Show how to fix it</string>
+    <string name="restricted_hide">Hide</string>
+    <string name="restricted_steps">Android blocks these two switches for apps installed from a file until you allow them once:\n\n1. Try to turn on Accessibility or Notification access, and close the warning. The option below only appears after that.\n2. Open app info with the button here.\n3. Tap the \u22ee menu at the top right and choose \u201cAllow restricted settings\u201d. HyperOS may put it at the bottom of the page instead.\n4. Come back and turn the switch on.</string>
+    <string name="restricted_adb">If HyperOS doesn\'t show that option, connect the phone to a computer with USB debugging on and run:</string>
+    <string name="open_app_info">Open app info</string>
+
+    <string name="accessibility_title">Accessibility</string>
+    <string name="accessibility_body">Lets the pill sit above the status bar. Look for Punchline under Downloaded apps.</string>
+    <string name="open_accessibility">Open accessibility</string>
+    <string name="fallback_accessibility">That page wouldn\'t open. Go to Settings, Additional settings, Accessibility.</string>
+
+    <string name="notifications_title">Notification access</string>
+    <string name="notifications_body">Lets Punchline show notifications and music. Nothing is saved or sent anywhere.</string>
+    <string name="open_notifications">Open notification access</string>
+    <string name="fallback_notifications">That page wouldn\'t open. Search Settings for \u201cNotification access\u201d.</string>
+
+    <string name="autostart_title">Autostart</string>
+    <string name="autostart_body">Lets HyperOS start Punchline again after a restart or after it is closed.</string>
+    <string name="open_autostart">Open Autostart</string>
+    <string name="fallback_autostart">The Autostart list wouldn\'t open. Search Settings for \u201cAutostart\u201d and turn it on for Punchline.</string>
+    <string name="autostart_confirm">HyperOS won\'t tell Punchline if this is on. Tick this once you\'ve turned it on.</string>
+
+    <string name="battery_title">Battery: No restrictions</string>
+    <string name="battery_body">Stops the phone closing Punchline in the background. Android and HyperOS each have their own setting, and both matter. For HyperOS, tap Power on the app info page, then choose No restrictions.</string>
+    <string name="battery_allow">Allow in Android</string>
+    <string name="battery_exempt">Android: allowed.</string>
+    <string name="open_battery">Open app info</string>
+    <string name="battery_confirm">HyperOS won\'t tell Punchline what is chosen. Tick this once you\'ve picked No restrictions.</string>
+    <string name="fallback_battery">Android\'s battery page wouldn\'t open. Tap Power on this page and choose No restrictions.</string>
+
+    <string name="pill_section">Pill</string>
+    <string name="show_idle">Show when idle</string>
+    <string name="show_idle_body">Keep a small black pill around the camera when nothing is happening.</string>
+    <string name="position_title">Size and position</string>
+    <string name="position_body">Line the pill up with the camera.</string>
+
+    <string name="position_help">The pill is yellow while this page is open so you can see the camera inside it. Move it until the camera is in the middle.</string>
+    <string name="position_no_overlay">Turn on Accessibility first. The pill can\'t be shown without it.</string>
+    <string name="slider_x">Left and right</string>
+    <string name="slider_y">Up and down</string>
+    <string name="slider_width">Width</string>
+    <string name="slider_height">Height</string>
+    <string name="pixels">%d px</string>
+    <string name="decrease">%s: one pixel less</string>
+    <string name="increase">%s: one pixel more</string>
+    <string name="reset_position">Reset to automatic</string>
+    <string name="camera_detected">Camera reported by the phone: centre %1$d, %2$d, size %3$d px.</string>
+    <string name="camera_height_unknown">Camera reported by the phone: %1$d px from the left, %2$d px wide. It doesn\'t report how high the camera sits, so set Up and down by eye.</string>
+    <string name="camera_missing">The phone didn\'t report a camera cutout, so the position is a guess.</string>
+    <string name="pill_bounds">Pill: left %1$d, top %2$d, %3$d \u00d7 %4$d px.</string>
+
+    <string name="hidden_by_android">Android hid this because it may contain a code. Tap to open it.</string>
+    <string name="call_short">Call</string>
+    <string name="call_answer">Answer</string>
+    <string name="call_decline">Decline</string>
+    <string name="call_hang_up">Hang up</string>
+    <string name="gesture_open">Open the app</string>
+    <string name="gesture_expand">Show more</string>
+
+    <string name="timeout_title">Show notifications for</string>
+    <plurals name="seconds">
+        <item quantity="one">%d second</item>
+        <item quantity="other">%d seconds</item>
+    </plurals>
+    <string name="test_help">Tap the pill to open the app, hold it to expand, or swipe it away.</string>
+    <string name="test_not_ready">Turn on Accessibility and Notification access first.</string>
+    <string name="test_send">Send test notification</string>
+    <string name="test_denied">Punchline needs permission to send its own test notification. Allow notifications for Punchline in app info.</string>
+    <string name="test_channel">Test notifications</string>
+    <string name="test_title">Hello from Punchline</string>
+    <string name="test_text">Sent at %1$s. If you can read this in the pill, notifications work.</string>
+    <string name="test_clear">Clear it</string>
+
+    <string name="media_playing">Playing</string>
+    <string name="media_paused">Paused</string>
+    <string name="media_play">Play</string>
+    <string name="media_pause">Pause</string>
+    <string name="media_next">Next</string>
+    <string name="media_previous">Previous</string>
+    <string name="charging">Charging</string>
+    <string name="charging_full">Fully charged</string>
+    <string name="percent">%1$d%%</string>
+    <plurals name="full_in_minutes">
+        <item quantity="one">Full in about %d minute</item>
+        <item quantity="other">Full in about %d minutes</item>
+    </plurals>
+    <string name="full_in_hours">Full in about %1$d h %2$d min</string>
+    <string name="show_media">Show music</string>
+    <string name="show_media_body">Artwork and controls for whatever is playing.</string>
+    <string name="show_charging">Show charging</string>
+    <string name="show_charging_body">Battery level while the phone is plugged in.</string>
+    <string name="double_timer">Two timers in the status bar?</string>
+    <string name="double_timer_body">HyperOS draws its own. Turn off Notification spotlight for Clock on the next page.</string>
+
+    <string name="apps_title">Apps</string>
+    <string name="apps_body">Choose which apps can use the pill.</string>
+    <string name="apps_search">Search apps</string>
+    <string name="apps_none">No app matches that.</string>
+</resources>
