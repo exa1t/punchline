@@ -55,6 +55,10 @@ good or bad. In the app, **Copy phone info** collects the technical details for 
 
 ## Install
 
+**Testing it on another phone?** Use the newest beta from the
+[releases page](https://github.com/exa1t/punchline/releases). It has fixes that 1.0.0 doesn't, including
+support for corner cameras.
+
 1. Download the APK from the [latest release](https://github.com/exa1t/punchline/releases/latest)
    and open it on your phone. Android will ask you to allow installs from your browser or file
    manager.
