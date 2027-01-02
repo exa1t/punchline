@@ -62,10 +62,19 @@ support for corner cameras.
 1. Download the APK from the [latest release](https://github.com/exa1t/punchline/releases/latest)
    and open it on your phone. Android will ask you to allow installs from your browser or file
    manager.
-2. Open Punchline and follow its checklist: accessibility, notification access, Autostart and
-   battery.
+2. Open Punchline and follow its checklist. On HyperOS, don't skip the last steps: they stop the
+   phone from closing it.
 
 If a switch is greyed out or says "Restricted setting", the checklist explains how to allow it.
+
+## The pill disappeared
+
+The phone closed Punchline. On HyperOS this usually happens when you clear recent apps.
+
+- **Bring it back:** in Accessibility settings, turn Punchline off and on again. Android doesn't let an
+  app do this for you.
+- **Keep it:** open the Security app, then **Boost speed**, the gear at the top, and **Lock apps**, and
+  turn on Punchline. Also turn on Autostart and set its battery use to No restrictions.
 
 ## Build it yourself
 

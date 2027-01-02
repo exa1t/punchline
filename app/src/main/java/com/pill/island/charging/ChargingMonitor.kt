@@ -72,14 +72,17 @@ class ChargingMonitor(context: Context, private val island: IslandStateManager) 
 
     private fun update(intent: Intent) {
         val status = intent.getIntExtra(BatteryManager.EXTRA_STATUS, -1)
-        val full = status == BatteryManager.BATTERY_STATUS_FULL
         val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
         val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, 100)
-        if (level < 0 || scale <= 0 || (!full && status != BatteryManager.BATTERY_STATUS_CHARGING)) {
+        val charging = status == BatteryManager.BATTERY_STATUS_CHARGING ||
+            status == BatteryManager.BATTERY_STATUS_FULL
+        if (level < 0 || scale <= 0 || !charging) {
             hide()
             return
         }
         val percent = level * 100 / scale
+        // Phones often keep saying "charging" for a while at 100%.
+        val full = status == BatteryManager.BATTERY_STATUS_FULL || percent >= 100
         // -1 when the phone can't estimate it.
         val minutes = if (full) -1 else ceil(battery.computeChargeTimeRemaining() / 60_000.0).toInt()
         val next = Triple(percent, full, minutes)

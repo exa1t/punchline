@@ -17,6 +17,8 @@ data class SetupStatus(
     val notificationAccess: Boolean,
     val accessibility: Boolean,
     val batteryExempt: Boolean,
+    /** Kept when recent apps are cleared. Null when HyperOS won't say. */
+    val locked: Boolean?,
 ) {
     companion object {
         fun read(context: Context): SetupStatus = SetupStatus(
@@ -27,6 +29,7 @@ data class SetupStatus(
             accessibility = isAccessibilityOn(context),
             batteryExempt = context.getSystemService(PowerManager::class.java)
                 .isIgnoringBatteryOptimizations(context.packageName),
+            locked = Xiaomi.isLocked(context),
         )
 
         private fun isAccessibilityOn(context: Context): Boolean {

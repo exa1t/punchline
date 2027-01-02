@@ -6,6 +6,7 @@
     <string name="accessibility_summary">Shows the pill around the camera</string>
     <string name="accessibility_description">Punchline uses this only to draw above the status bar. It doesn\'t read your screen, and it has no internet access.</string>
 
+    <string name="pill_stopped">The pill has stopped. Here is how to bring it back:</string>
     <string name="setup_complete">Setup is complete.</string>
     <plurals name="setup_remaining">
         <item quantity="one">%d setup step left.</item>
@@ -16,7 +17,7 @@
     <string name="status_done">On</string>
     <string name="status_needed">To do</string>
     <string name="status_stalled">Not running</string>
-    <string name="stalled_body">This is on in Settings, but the phone isn\'t running it. Wait a few seconds. If it stays like this, turn it off and on again, then check Autostart and battery below.</string>
+    <string name="stalled_body">The phone closed this, and only you can start it again. Open the page below, then turn Punchline off and on. To stop it happening again, do the steps about Autostart, clearing apps and battery.</string>
     <string name="open_failed">The phone wouldn\'t open that page. Open Settings and look for Punchline there.</string>
 
     <string name="restricted_title">Switch greyed out, or \u201cRestricted setting\u201d?</string>
@@ -42,6 +43,14 @@
     <string name="fallback_autostart">The Autostart list wouldn\'t open. Search Settings for \u201cAutostart\u201d and turn it on for Punchline.</string>
     <string name="autostart_confirm">HyperOS won\'t tell Punchline if this is on. Tick this once you\'ve turned it on.</string>
 
+    <string name="lock_title">Keep it when clearing apps</string>
+    <string name="lock_body">HyperOS closes Punchline when you clear recent apps, and the pill doesn\'t come back by itself. On the next page, tap the gear at the top, then Lock apps, and turn on Punchline.</string>
+    <string name="open_boost">Open Boost speed</string>
+    <string name="lock_confirm">This phone won\'t tell Punchline if it is locked. Tick this once you\'ve done it.</string>
+    <string name="fallback_lock">That page wouldn\'t open. Open the Security app, then Boost speed, the gear at the top, and Lock apps.</string>
+
+    <string name="battery_title_plain">Battery: unrestricted</string>
+    <string name="battery_body_plain">Stops the phone closing Punchline in the background.</string>
     <string name="battery_title">Battery: No restrictions</string>
     <string name="battery_body">Stops the phone closing Punchline in the background. Android and HyperOS each have their own setting, and both matter. For HyperOS, tap Power on the app info page, then choose No restrictions.</string>
     <string name="battery_allow">Allow in Android</string>
@@ -100,6 +109,7 @@
     <string name="media_next">Next</string>
     <string name="media_previous">Previous</string>
     <string name="charging">Charging</string>
+    <string name="full_short">Full</string>
     <string name="charging_full">Fully charged</string>
     <string name="percent">%1$d%%</string>
     <plurals name="full_in_minutes">

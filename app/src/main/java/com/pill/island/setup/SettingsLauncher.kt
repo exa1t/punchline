@@ -39,6 +39,15 @@ class SettingsLauncher(private val context: Context) {
         Intent("miui.intent.action.OP_AUTO_START").addCategory(Intent.CATEGORY_DEFAULT),
     )
 
+    /** HyperOS keeps its list of locked apps behind this page. The list itself can't be opened. */
+    fun openBoostSpeed(): Result = open(
+        Intent().setClassName(
+            "com.miui.securitycenter",
+            "com.miui.optimizemanage.OptimizemanageMainActivity",
+        ),
+        Intent("miui.intent.action.OPTIMIZE_MANAGE"),
+    )
+
     /** Android's own exemption dialog. Play Store rules restrict it, which doesn't apply here. */
     @SuppressLint("BatteryLife")
     fun requestBatteryExemption(): Result = open(

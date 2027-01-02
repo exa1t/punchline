@@ -279,7 +279,13 @@ private fun TopRow(state: IslandState.Active, metrics: IslandMetrics) {
             when {
                 item.clock != null -> ClockText(item.clock)
                 item.media != null -> PlayingIcon(item.media)
-                item.charge != null -> if (!state.expanded) PillText(item.title, ChargeColor)
+                item.charge != null -> if (!state.expanded) {
+                    // "100%" is too wide beside the camera.
+                    PillText(
+                        if (item.charge.full) stringResource(R.string.full_short) else item.title,
+                        ChargeColor,
+                    )
+                }
                 !state.expanded -> PillText(item.shortText(), Color.White, TextAlign.End)
             }
         }

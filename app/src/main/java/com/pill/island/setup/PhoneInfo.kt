@@ -51,6 +51,7 @@ object PhoneInfo {
             Pill: ${pill.x},${pill.y} ${pill.width}x${pill.height}
             Adjusted: x ${adjustment.offsetX}, y ${adjustment.offsetY}, width ${adjustment.width ?: "auto"}, height ${adjustment.height ?: "auto"}
             Running: pill $overlayRunning, notifications $listenerConnected
+            Kept when clearing apps: ${Xiaomi.isLocked(context) ?: "unknown"}
             Shown: idle ${settings.showWhenIdle}, music ${settings.showMedia}, charging ${settings.showCharging}
         """.trimIndent()
     }

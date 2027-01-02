@@ -56,6 +56,7 @@ import com.pill.island.settings.SettingsRepository
 import com.pill.island.setup.PhoneInfo
 import com.pill.island.setup.SettingsLauncher
 import com.pill.island.setup.SetupStatus
+import com.pill.island.setup.Xiaomi
 import com.pill.island.setup.currentUserId
 import kotlinx.coroutines.launch
 
@@ -90,11 +91,16 @@ fun HomeScreen(
 
     val accessibility = serviceStep(status.accessibility, overlayRunning)
     val notifications = serviceStep(status.notificationAccess, listenerConnected)
+    val xiaomi = Xiaomi.isThisPhone
     val autostart = if (settings.autostartConfirmed) Step.DONE else Step.NEEDED
+    val locked = if (status.locked ?: settings.lockConfirmed) Step.DONE else Step.NEEDED
     val battery =
-        if (status.batteryExempt && settings.batteryConfirmed) Step.DONE else Step.NEEDED
-    val remaining = listOf(accessibility, notifications, autostart, battery)
-        .count { it != Step.DONE }
+        if (status.batteryExempt && (settings.batteryConfirmed || !xiaomi)) Step.DONE
+        else Step.NEEDED
+    val remaining = (
+        listOf(accessibility, notifications, battery) +
+            if (xiaomi) listOf(autostart, locked) else emptyList()
+        ).count { it != Step.DONE }
 
     fun report(result: SettingsLauncher.Result, @StringRes fallbackHint: Int) {
         val message = when (result) {
@@ -121,13 +127,14 @@ fun HomeScreen(
                 modifier = Modifier.semantics { heading() },
             )
             Text(
-                if (remaining == 0) {
-                    stringResource(R.string.setup_complete)
-                } else {
-                    pluralStringResource(R.plurals.setup_remaining, remaining, remaining)
+                when {
+                    accessibility == Step.STALLED -> stringResource(R.string.pill_stopped)
+                    remaining == 0 -> stringResource(R.string.setup_complete)
+                    else -> pluralStringResource(R.plurals.setup_remaining, remaining, remaining)
                 },
                 style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = if (accessibility == Step.STALLED) MaterialTheme.colorScheme.error
+                else MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(4.dp))
 
@@ -162,16 +169,33 @@ fun HomeScreen(
                     }) { Text(stringResource(R.string.open_notifications)) }
                 }
 
-                SetupCard(R.string.autostart_title, R.string.autostart_body, autostart) {
-                    FilledTonalButton(onClick = {
-                        report(launcher.openAutostart(), R.string.fallback_autostart)
-                    }) { Text(stringResource(R.string.open_autostart)) }
-                    ConfirmRow(R.string.autostart_confirm, settings.autostartConfirmed) {
-                        scope.launch { repository.setAutostartConfirmed(it) }
+                if (xiaomi) {
+                    SetupCard(R.string.autostart_title, R.string.autostart_body, autostart) {
+                        FilledTonalButton(onClick = {
+                            report(launcher.openAutostart(), R.string.fallback_autostart)
+                        }) { Text(stringResource(R.string.open_autostart)) }
+                        ConfirmRow(R.string.autostart_confirm, settings.autostartConfirmed) {
+                            scope.launch { repository.setAutostartConfirmed(it) }
+                        }
+                    }
+
+                    SetupCard(R.string.lock_title, R.string.lock_body, locked) {
+                        FilledTonalButton(onClick = {
+                            report(launcher.openBoostSpeed(), R.string.fallback_lock)
+                        }) { Text(stringResource(R.string.open_boost)) }
+                        if (status.locked == null) {
+                            ConfirmRow(R.string.lock_confirm, settings.lockConfirmed) {
+                                scope.launch { repository.setLockConfirmed(it) }
+                            }
+                        }
                     }
                 }
 
-                SetupCard(R.string.battery_title, R.string.battery_body, battery) {
+                SetupCard(
+                    if (xiaomi) R.string.battery_title else R.string.battery_title_plain,
+                    if (xiaomi) R.string.battery_body else R.string.battery_body_plain,
+                    battery,
+                ) {
                     if (status.batteryExempt) {
                         Text(
                             stringResource(R.string.battery_exempt),
@@ -182,11 +206,13 @@ fun HomeScreen(
                             report(launcher.requestBatteryExemption(), R.string.fallback_battery)
                         }) { Text(stringResource(R.string.battery_allow)) }
                     }
-                    OutlinedButton(onClick = {
-                        report(launcher.openAppInfo(), R.string.open_failed)
-                    }) { Text(stringResource(R.string.open_battery)) }
-                    ConfirmRow(R.string.battery_confirm, settings.batteryConfirmed) {
-                        scope.launch { repository.setBatteryConfirmed(it) }
+                    if (xiaomi) {
+                        OutlinedButton(onClick = {
+                            report(launcher.openAppInfo(), R.string.open_failed)
+                        }) { Text(stringResource(R.string.open_battery)) }
+                        ConfirmRow(R.string.battery_confirm, settings.batteryConfirmed) {
+                            scope.launch { repository.setBatteryConfirmed(it) }
+                        }
                     }
                 }
             }

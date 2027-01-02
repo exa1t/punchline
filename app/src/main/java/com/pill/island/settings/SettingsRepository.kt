@@ -35,6 +35,7 @@ data class PillSettings(
     val disabledApps: Set<String> = emptySet(),
     val autostartConfirmed: Boolean = false,
     val batteryConfirmed: Boolean = false,
+    val lockConfirmed: Boolean = false,
 )
 
 private val Context.dataStore by preferencesDataStore(
@@ -67,6 +68,7 @@ class SettingsRepository(context: Context) {
                 disabledApps = prefs[DISABLED_APPS].orEmpty(),
                 autostartConfirmed = prefs[AUTOSTART_CONFIRMED] ?: false,
                 batteryConfirmed = prefs[BATTERY_CONFIRMED] ?: false,
+                lockConfirmed = prefs[LOCK_CONFIRMED] ?: false,
             )
         },
         liveAdjustment,
@@ -119,6 +121,10 @@ class SettingsRepository(context: Context) {
         store.edit { it[BATTERY_CONFIRMED] = value }
     }
 
+    suspend fun setLockConfirmed(value: Boolean) {
+        store.edit { it[LOCK_CONFIRMED] = value }
+    }
+
     private companion object {
         val OFFSET_X = intPreferencesKey("offset_x")
         val OFFSET_Y = intPreferencesKey("offset_y")
@@ -130,6 +136,7 @@ class SettingsRepository(context: Context) {
         val SHOW_CHARGING = booleanPreferencesKey("show_charging")
         val TIMEOUT_SECONDS = intPreferencesKey("timeout_seconds")
         val AUTOSTART_CONFIRMED = booleanPreferencesKey("autostart_confirmed")
+        val LOCK_CONFIRMED = booleanPreferencesKey("lock_confirmed")
         val BATTERY_CONFIRMED = booleanPreferencesKey("battery_confirmed")
     }
 }
