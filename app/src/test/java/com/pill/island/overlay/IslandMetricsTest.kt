@@ -28,9 +28,11 @@ class IslandMetricsTest {
         val note = metrics.targetSize(active(IslandKind.NOTIFICATION, false), 0)!!
         val full = metrics.targetSize(active(IslandKind.NOTIFICATION, true), 500)!!
         assertTrue(idle.width < call.width && note.width < full.width)
-        // Right after the clock (ends at 160) and right before the battery (starts at 929).
-        assertTrue(metrics.centerX - note.width / 2 in 161..170)
-        assertTrue(metrics.centerX + note.width / 2 in 905..928)
+        // Right after the clock (ends at 160) and right before the battery (starts at 929). The
+        // rounded end must still cover the bottom of the Wi-Fi icon, which reaches 912 there.
+        val left = metrics.left(note.width)
+        assertTrue(left in 161..170)
+        assertTrue(left + note.width in 920..928)
         assertEquals(note, call)
         // 0:10 ends at 130, so the first icon beside it starts around 150.
         val early = metrics.copy(shortClock = true)

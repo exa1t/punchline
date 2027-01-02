@@ -20,8 +20,8 @@ android {
         applicationId = "com.pill.island"
         minSdk = 33
         targetSdk = 35
-        versionCode = 8
-        versionName = "1.1.0-beta2"
+        versionCode = 9
+        versionName = "1.1.0-beta3"
     }
 
     signingConfigs {

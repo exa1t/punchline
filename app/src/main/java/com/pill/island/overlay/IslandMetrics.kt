@@ -3,6 +3,7 @@ package com.pill.island.overlay
 import androidx.compose.ui.unit.IntSize
 import com.pill.island.island.IslandKind
 import com.pill.island.island.IslandState
+import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -41,7 +42,23 @@ data class IslandMetrics(
     /** Where a pill of this width starts. */
     fun left(width: Int): Int {
         val furthest = max(margin, screenWidth - margin - width)
-        return (centerX - width / 2).coerceIn(margin, furthest)
+        return ceil(centerX - width / 2f + nudge(width)).toInt().coerceIn(margin, furthest)
+    }
+
+    /**
+     * The gap between the clock and the battery isn't quite centred on the camera, so the long pill
+     * sits a little to the right. This fades in and out with the width to keep the growth smooth.
+     */
+    private fun nudge(width: Int): Float {
+        if (landscape || shortClock) return 0f
+        val small = max(rest.width, dp(SMALL_WIDTH_DP))
+        val long = dp(LONG_WIDTH_DP)
+        val share = when {
+            width <= small || width >= expandedWidth -> 0f
+            width <= long -> (width - small).toFloat() / (long - small)
+            else -> (expandedWidth - width).toFloat() / (expandedWidth - long)
+        }
+        return share * NUDGE_DP * density
     }
 
     /** Where a window of this width starts: around a resting pill, or a canvas around a moving one. */
@@ -111,7 +128,8 @@ data class IslandMetrics(
 
         // On a Redmi Note 12 this runs from just after the clock to just before the battery, so it
         // covers whole groups of status bar icons and never cuts one in half.
-        private const val LONG_WIDTH_DP = 272f
+        private const val LONG_WIDTH_DP = 277f
+        private const val NUDGE_DP = 1.5f
         private const val LONG_WIDTH_SHORT_CLOCK_DP = 282f
 
         // Fits between those icons without covering any.
