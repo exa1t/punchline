@@ -231,6 +231,11 @@ fun HomeScreen(
                 SwitchRow(R.string.show_media, R.string.show_media_body, settings.showMedia) {
                     scope.launch { repository.setShowMedia(it) }
                 }
+                if (settings.showMedia) {
+                    SwitchRow(R.string.smooth_bars, R.string.smooth_bars_body, settings.smoothBars) {
+                        scope.launch { repository.setSmoothBars(it) }
+                    }
+                }
                 SwitchRow(R.string.show_charging, R.string.show_charging_body, settings.showCharging) {
                     scope.launch { repository.setShowCharging(it) }
                 }

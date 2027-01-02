@@ -39,11 +39,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -125,6 +127,9 @@ private val ButtonColor = Color(0xFF2A2A30)
 private val AcceptColor = Color(0xFF1F8A43)
 private val RejectColor = Color(0xFFC4352B)
 private val ChargeColor = Color(0xFF5BD778)
+
+/** True when the user chose smoother music bars. */
+val LocalSmoothBars = staticCompositionLocalOf { false }
 
 @Composable
 fun Island(state: IslandState, metrics: IslandMetrics, calibrating: Boolean, host: IslandHost) {
@@ -334,29 +339,30 @@ private fun PlayingIcon(media: IslandMedia) {
 }
 
 /**
- * Decoration only: it doesn't listen to the music. It runs at a few frames a second and only
- * redraws itself, because it is on screen for as long as music plays. It stops when the pill is
+ * Decoration only: it doesn't listen to the music. It normally runs at a few frames a second and
+ * only redraws itself, because it is on screen for as long as music plays. It stops when the pill is
  * hidden, the screen is off or animations are turned off in Android's settings.
  */
 @Composable
 private fun PlayingBars() {
     val description = stringResource(R.string.media_playing)
-    val step = remember { mutableIntStateOf(0) }
+    val smooth = LocalSmoothBars.current
+    val seconds = remember { mutableFloatStateOf(0f) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(lifecycle) {
+    LaunchedEffect(lifecycle, smooth) {
         if (coroutineContext[MotionDurationScale]?.scaleFactor == 0f) return@LaunchedEffect
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             while (true) {
-                delay(BAR_STEP_MILLIS)
-                step.intValue++
+                val step = if (smooth) SMOOTH_BAR_STEP_MILLIS else BAR_STEP_MILLIS
+                delay(step)
+                seconds.floatValue += step / 1_000f * if (smooth) SMOOTH_BAR_SPEED else 1f
             }
         }
     }
     Canvas(Modifier.size(18.dp).semantics { contentDescription = description }) {
-        val seconds = step.intValue * BAR_STEP_MILLIS / 1_000f
         val barWidth = size.width / (BARS * 2 - 1)
         repeat(BARS) { bar ->
-            val height = size.height * barLevel(bar, seconds)
+            val height = size.height * barLevel(bar, seconds.floatValue)
             drawRoundRect(
                 Color.White,
                 topLeft = Offset(bar * 2 * barWidth, (size.height - height) / 2),
@@ -375,6 +381,8 @@ internal fun barLevel(bar: Int, seconds: Float): Float {
 
 private const val BARS = 4
 private const val BAR_STEP_MILLIS = 125L
+private const val SMOOTH_BAR_STEP_MILLIS = 33L
+private const val SMOOTH_BAR_SPEED = 1.5f
 
 @Composable
 private fun MediaDetails(item: IslandItem, media: IslandMedia) {

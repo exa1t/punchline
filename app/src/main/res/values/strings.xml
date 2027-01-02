@@ -119,6 +119,8 @@
     <string name="full_in_hours">Full in about %1$d h %2$d min</string>
     <string name="show_media">Show music</string>
     <string name="show_media_body">Artwork and controls for whatever is playing.</string>
+    <string name="smooth_bars">Smoother music bars</string>
+    <string name="smooth_bars_body">Faster, smoother bars for powerful phones. Uses more battery while music plays.</string>
     <string name="show_charging">Show charging</string>
     <string name="show_charging_body">Battery level while the phone is plugged in.</string>
     <string name="double_timer">Two timers in the status bar?</string>

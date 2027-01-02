@@ -22,6 +22,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.view.WindowManager.LayoutParams
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
@@ -97,6 +98,8 @@ class OverlayController(private val service: AccessibilityService) : IslandHost 
         }
     }
 
+    private val smoothBars = repository.settings.map { it.smoothBars }.distinctUntilChanged()
+
     private val view = ComposeView(service).apply {
         setViewTreeLifecycleOwner(owner)
         setViewTreeSavedStateRegistryOwner(owner)
@@ -110,8 +113,11 @@ class OverlayController(private val service: AccessibilityService) : IslandHost 
             val current by metrics.collectAsStateWithLifecycle()
             val state by island.state.collectAsStateWithLifecycle()
             val calibrating by repository.calibrating.collectAsStateWithLifecycle()
+            val smooth by smoothBars.collectAsStateWithLifecycle(false)
             PillTheme {
-                current?.let { Island(state, it, calibrating, this@OverlayController) }
+                CompositionLocalProvider(LocalSmoothBars provides smooth) {
+                    current?.let { Island(state, it, calibrating, this@OverlayController) }
+                }
             }
         }
     }

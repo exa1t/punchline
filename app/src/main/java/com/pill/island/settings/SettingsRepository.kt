@@ -30,6 +30,8 @@ data class PillSettings(
     val showWhenIdle: Boolean = true,
     val timeoutSeconds: Int = 5,
     val showMedia: Boolean = true,
+    /** Redraws the music bars more often, for phones with power to spare. */
+    val smoothBars: Boolean = false,
     val showCharging: Boolean = true,
     /** Apps whose notifications, calls, timers and music the pill ignores. */
     val disabledApps: Set<String> = emptySet(),
@@ -64,6 +66,7 @@ class SettingsRepository(context: Context) {
                 showWhenIdle = prefs[SHOW_WHEN_IDLE] ?: true,
                 timeoutSeconds = prefs[TIMEOUT_SECONDS] ?: 5,
                 showMedia = prefs[SHOW_MEDIA] ?: true,
+                smoothBars = prefs[SMOOTH_BARS] ?: false,
                 showCharging = prefs[SHOW_CHARGING] ?: true,
                 disabledApps = prefs[DISABLED_APPS].orEmpty(),
                 autostartConfirmed = prefs[AUTOSTART_CONFIRMED] ?: false,
@@ -105,6 +108,10 @@ class SettingsRepository(context: Context) {
         store.edit { it[SHOW_MEDIA] = value }
     }
 
+    suspend fun setSmoothBars(value: Boolean) {
+        store.edit { it[SMOOTH_BARS] = value }
+    }
+
     suspend fun setShowCharging(value: Boolean) {
         store.edit { it[SHOW_CHARGING] = value }
     }
@@ -133,6 +140,7 @@ class SettingsRepository(context: Context) {
         val SHOW_WHEN_IDLE = booleanPreferencesKey("show_when_idle")
         val DISABLED_APPS = stringSetPreferencesKey("disabled_apps")
         val SHOW_MEDIA = booleanPreferencesKey("show_media")
+        val SMOOTH_BARS = booleanPreferencesKey("smooth_bars")
         val SHOW_CHARGING = booleanPreferencesKey("show_charging")
         val TIMEOUT_SECONDS = intPreferencesKey("timeout_seconds")
         val AUTOSTART_CONFIRMED = booleanPreferencesKey("autostart_confirmed")
